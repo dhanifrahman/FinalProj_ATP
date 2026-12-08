@@ -503,6 +503,220 @@ void prosesPaketBerikutnya(Node *head, Queue &antrean, Stack &riwayat){
     cout << "ID paket telah disimpan ke stack riwayat.\n";
 }
 
+//FR8: Menampilkan isi antrean dari depan ke belakang (FIFO)
+void tampilkanAntrean(Node *head, const Queue &antrean) {
+    if (queueKosong(antrean)) {
+        cout << "\nAntrean paket masih kosong.\n";
+        return;
+    }
+
+    cout << "\n===== DAFTAR ANTREAN PAKET (FIFO) =====\n";
+
+    for (int i = 0; i < antrean.count; i++) {
+        int posisi = (antrean.front + i) % MAX_DATA;
+        int id = antrean.data[posisi];
+        Node *paket = cariPaket(head, id);
+
+        cout << "\nUrutan antrean ke-" << i + 1 << endl;
+        cout << "Package ID : " << id << endl;
+
+        if (paket != nullptr) {
+            cout << "Sender     : " << paket->data.senderName << endl;
+            cout << "Recipient  : " << paket->data.recipientName << endl;
+            cout << "Destination: " << paket->data.destination << endl;
+            cout << "Status     : " << paket->data.status << endl;
+        } else {
+            cout << "Data paket tidak ditemukan pada linked list.\n";
+        }
+    }
+}
+
+//FR9: RIWAYAT STACK
+bool stackKosong(const Stack &riwayat){
+    return riwayat.top == -1;
+}
+
+//FR9: Menampilkan riwayat dari elemen paling atas (terbaru) ke bawah
+void tampilkanRiwayat(Stack &riwayat, Node *head){
+    if (stackKosong(riwayat)) {
+        cout << "\nBelum ada riwayat paket yang selesai diproses.\n";
+        return;
+    }
+
+    cout << "\n===== RIWAYAT PENYELESAIAN (LIFO) =====\n";
+
+    int nomor = 1;
+    for (int i = riwayat.top; i >= 0; i--){
+        int id = riwayat.data[i];
+        Node *paket = cariPaket(head, id);
+
+        cout << "\nRiwayat ke-" << nomor << endl;
+        cout << "Package ID : " << id << endl;
+
+        if (paket != nullptr) {
+            cout << "Sender     : " << paket->data.senderName << endl;
+            cout << "Recipient  : " << paket->data.recipientName << endl;
+            cout << "Destination: " << paket->data.destination << endl;
+            cout << "Status     : " << paket->data.status << endl;
+        } else {
+            cout << "Data paket tidak ditemukan pada linked list.\n";
+        }
+        nomor++;
+    }
+}
+
+//FR10: UNDO/ANTREKAN ULANG
+// FR10: Mengambil penyelesaian terakhir dan memasukkan ulang ID ke belakang queue
+void undoPenyelesaian(Node *head, Queue &antrean, Stack &riwayat){
+    if (stackKosong(riwayat)) {
+        cout << "\nRiwayat kosong. Tidak ada penyelesaian yang dapat di-undo.\n";
+        return;
+    }
+
+    //BR10: Queue penuh berarti undo ditolak tanpa mengubah stack atau status
+    if (queuePenuh(antrean)){
+        cout << "Antrean penuh. Undo dibatalkan tanpa mengubah data apa pun.\n";
+        return;
+    }
+
+    // Ambil kandidat dari top tanpa menghapusnya terlebih dahulu
+    int idTerakhir = riwayat.data[riwayat.top];
+    Node *paket = cariPaket(head, idTerakhir);
+
+    if (paket == nullptr) {
+        cout << "Data paket pada riwayat tidak ditemukan. Undo dibatalkan.\n";
+        return;
+    }
+
+    if (paket->data.status != "COMPLETED") {
+        cout << "Status paket tidak sesuai. Undo dibatalkan.\n";
+        return;
+    }
+
+    // Enqueue dilakukan lebih dahulu. Jika gagal, stack dan status tetap
+    if (!enqueue(antrean, idTerakhir)) {
+        cout << "Antrean penuh. Undo dibatalkan tanpa mengubah data apa pun.\n";
+        return;
+    }
+
+    //Setelah enqueue berhasil, keluarkan ID dari stack dan ubah status
+    riwayat.top--;
+    paket->data.status = "QUEUED";
+
+    cout << "Undo berhasil. Paket ID " << idTerakhir
+         << " dimasukkan kembali ke belakang antrean.\n";
+    cout << "Status paket berubah menjadi QUEUED.\n";
+}
+
+//FR11: BUBBLE SORT BERAT
+// FR11: Mengurutkan seluruh data paket berdasarkan berat secara ascending
+// Data Package ditukar antar-node; ID queue dan stack tidak ikut berubah
+void bubbleSortBerat(Node *head) {
+    if (head == nullptr || head->next == nullptr) {
+        cout << "\nData paket belum cukup untuk diurutkan.\n";
+        return;
+    }
+
+    bool adaPertukaran;
+    Node *batas = nullptr;
+
+    do {
+        adaPertukaran = false;
+        Node *bantu = head;
+
+        while (bantu->next != batas) {
+            if (bantu->data.weight > bantu->next->data.weight) {
+                Package sementara = bantu->data;
+                bantu->data = bantu->next->data;
+                bantu->next->data = sementara;
+                adaPertukaran = true;
+            }
+            bantu = bantu->next;
+        }
+        batas = bantu;
+    } while (adaPertukaran);
+
+    cout << "\nPaket berhasil diurutkan berdasarkan berat (ascending).\n";
+    cout << "Urutan ID pada queue dan stack tetap tidak berubah.\n";
+}
+
+//FR12: SELECTION SORT BIAYA
+// FR12: Mengurutkan seluruh data paket berdasarkan biaya secara ascending.
+// Data Package ditukar antar-node; ID queue dan stack tidak ikut berubah.
+void selectionSortBiaya(Node *head) {
+    if (head == nullptr || head->next == nullptr) {
+        cout << "\nData paket belum cukup untuk diurutkan.\n";
+        return;
+    }
+
+    Node *awal = head;
+
+    while (awal != nullptr) {
+        Node *terkecil = awal;
+        Node *bantu = awal->next;
+
+        while (bantu != nullptr) {
+            if (bantu->data.shippingCost < terkecil->data.shippingCost) {
+                terkecil = bantu;
+            }
+            bantu = bantu->next;
+        }
+
+        if (terkecil != awal) {
+            Package sementara = awal->data;
+            awal->data = terkecil->data;
+            terkecil->data = sementara;
+        }
+
+        awal = awal->next;
+    }
+
+    cout << "\nPaket berhasil diurutkan berdasarkan biaya pengiriman (ascending).\n";
+    cout << "Urutan ID pada queue dan stack tetap tidak berubah.\n";
+}
+
+//FR13: REKURSI TOTAL BERAT
+// FR13: Menjumlahkan berat paket berstatus COMPLETED secara rekursif.
+// Basis rekursi: linked list kosong menghasilkan 0.
+double totalBeratPaketTerkirim(Node *head) {
+    if (head == nullptr) {
+        return 0.0;
+    }
+
+    if (head->data.status == "COMPLETED"){
+        return head->data.weight + totalBeratPaketTerkirim(head->next);
+    }
+
+    return totalBeratPaketTerkirim(head->next);
+}
+
+void tampilkanTotalBeratTerkirim(Node *head){
+    double total = totalBeratPaketTerkirim(head);
+    cout << "\n===== TOTAL BERAT PAKET TERKIRIM =====\n";
+    cout << "Total berat paket berstatus COMPLETED: " << total << " kg\n";
+}
+
+//FR14: REKURSI TOTAL BIAYA
+//FR14: Menjumlahkan biaya paket berstatus COMPLETED secara rekursif
+//Basis rekursi: linked list kosong menghasilkan 0
+long long totalBiayaPaketTerkirim(Node *head){
+    if (head == nullptr) {
+        return 0;
+    }
+
+    if (head->data.status == "COMPLETED") {
+        return head->data.shippingCost + totalBiayaPaketTerkirim(head->next);
+    }
+
+    return totalBiayaPaketTerkirim(head->next);
+}
+
+void tampilkanTotalBiayaTerkirim(Node *head) {
+    long long total = totalBiayaPaketTerkirim(head);
+    cout << "\n===== TOTAL BIAYA PAKET TERKIRIM =====\n";
+    cout << "Total biaya paket berstatus COMPLETED: Rp" << total << endl;
+}
+
 //MENU UTAMA
 
 void tampilkanMenu(){
@@ -516,6 +730,13 @@ void tampilkanMenu(){
     cout << "5. Mencari paket berdasarkan ID\n";
     cout << "6. Memasukkan paket ke antrean\n";
     cout << "7. Memproses paket berikutnya\n";
+    cout << "8. Menampilkan antrean paket\n";
+    cout << "9. Menampilkan riwayat penyelesaian\n";
+    cout << "10. Undo penyelesaian terakhir\n";
+    cout << "11. Mengurutkan paket berdasarkan berat\n";
+    cout << "12. Mengurutkan paket berdasarkan biaya\n";
+    cout << "13. Menghitung total berat paket terkirim\n";
+    cout << "14. Menghitung total biaya paket terkirim\n";
     cout << "0. Keluar\n";
     cout << "==============================================\n";
 }
@@ -535,41 +756,56 @@ int main(){
         tampilkanMenu();
         pilihan = bacaInt("Pilih menu: ");
 
-        switch (pilihan) {
+        switch (pilihan){
             case 1:
                 tambahPaket(head);
                 break;
-
             case 2:
                 tampilkanSemuaPaket(head);
                 break;
-
             case 3:
                 ubahPaket(head);
                 break;
-
             case 4:
                 hapusPaket(head);
                 break;
-
             case 5:
                 cariDanTampilkanPaket(head);
                 break;
-
             case 6:
                 masukkanKeAntrean(head, antrean);
                 break;
-
             case 7:
                 prosesPaketBerikutnya(head, antrean, riwayat);
                 break;
-
+            case 8:
+                tampilkanAntrean(head, antrean);
+                break;
+            case 9:
+                tampilkanRiwayat(riwayat, head);
+                break;
+            case 10:
+                undoPenyelesaian(head, antrean, riwayat);
+                break;
+            case 11:
+                bubbleSortBerat(head);
+                tampilkanSemuaPaket(head);
+                break;
+            case 12:
+                selectionSortBiaya(head);
+                tampilkanSemuaPaket(head);
+                break;
+            case 13:
+                tampilkanTotalBeratTerkirim(head);
+                break;
+            case 14:
+                tampilkanTotalBiayaTerkirim(head);
+                break;
             case 0:
                 cout << "Program Package Delivery Management System selesai.\n";
                 break;
-
             default:
-                cout << "Pilihan menu tidak tersedia. Masukkan pilihan 0-7.\n";
+                cout << "Pilihan menu tidak tersedia. Masukkan pilihan 0-14.\n";
         }
     } while (pilihan != 0);
 
