@@ -1,10 +1,10 @@
 #include <iostream>
 #include <string>
 using namespace std;
-//oke
+
 //Inisialisasi kapasitas queue dan stack
 const int MAX_DATA = 100;
-//hebat
+
 //Struct utama untuk menyimpan data paket
 struct Package {
     int id;
