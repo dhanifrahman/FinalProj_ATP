@@ -25,15 +25,15 @@ struct Node {
 //Queue menggunakan circular array dan hanya menyimpan Package ID
 struct Queue {
     int data[MAX_DATA];
-    int front;
-    int rear;
-    int count;
+    int front; //FIFO
+    int rear; //id pkt baru msk
+    int count; //jmlh pkt yg sedang ada di dalam antrean
 };
 
 //Stack menggunakan array dan hanya menyimpan Package ID
-struct Stack {
+struct Stack { //riwayat
     int data[MAX_DATA];
-    int top;
+    int top; ////mulai dari -1 saat kosong, trs naik tiap ada data masuk, dan turun tiap ada data di-pop / di-undo).
 };
 
 //INPUT DAN VALIDASI
@@ -42,7 +42,7 @@ struct Stack {
 bool teksKosong(const string &teks){
     for (int i = 0; i < (int)teks.length(); i++){
         if (teks[i] != ' ' && teks[i] != '\t'){
-            return false;
+            return false; //ada isinya
         }
     }
     return true;
@@ -55,12 +55,12 @@ int bacaInt(const string &pesan){
     while (true){
         cout << pesan;
         if (cin >> nilai){
-            cin.ignore(10000, '\n');
+            cin.ignore(10000, '\n'); ////brsihin sisa  Enter / karakter berlebih -> input berikutnya ga terganggu
             return nilai;
         }
 
-        cin.clear();
-        cin.ignore(10000, '\n');
+        cin.clear(); ////buang input yg slh
+        cin.ignore(10000, '\n'); //reset
         cout << "Input harus berupa bilangan bulat!\n";
     }
 }
@@ -136,7 +136,7 @@ string bacaTeks(const string &pesan){
 
     do {
         cout << pesan;
-        getline(cin, teks);
+        getline(cin, teks); ////membaca seluruh satu baris input user (inc spasi)
         if (teksKosong(teks)) {
             cout << "Data tidak boleh kosong!\n";
         }
