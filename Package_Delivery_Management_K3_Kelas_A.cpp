@@ -256,14 +256,54 @@ void ubahPaket(Node *head) {
         return;
     }
 
-    cout << "\nMasukkan data paket yang baru.\n";
-    target->data.senderName = bacaTeks("Sender Name baru: ");
-    target->data.recipientName = bacaTeks("Recipient Name baru: ");
-    target->data.destination = bacaTeks("Destination baru: ");
-    target->data.weight = bacaBeratPositif("Weight baru (kg): ");
-    target->data.shippingCost = bacaBiayaPositif("Shipping Cost baru (Rp): ");
+   //untuk masukin data yang mau diubah
+    int pil_men;
+    do {
+        cout << "1. Ubah semua data" << endl;
+        cout << "2. Ubah salah satu data" << endl;
+        pil_men = bacaInt("Pilihan: ");
+    }while(pil_men != 1 && pil_men != 2);
 
-    cout << "Data paket berhasil diubah!\n";
+    if (pil_men == 1){
+        cout << "\nMasukkan data paket yang baru.\n";
+        target->data.senderName = bacaTeks("Sender Name baru: ");
+        target->data.recipientName = bacaTeks("Recipient Name baru: ");
+        target->data.destination = bacaTeks("Destination baru: ");
+        target->data.weight = bacaBeratPositif("Weight baru (kg): ");
+        target->data.shippingCost = bacaBiayaPositif("Shipping Cost baru (Rp): ");
+
+        cout << "Data paket berhasil diubah!\n";
+    } else {
+        int pil_stu;
+        do {
+            cout << "Data mana yang ingin diubah" << endl;
+            cout << "1. Sender Name" << endl;
+            cout << "2. Recipient Name" << endl;
+            cout << "3. Destination" << endl;
+            cout << "4. Weight" << endl;
+            cout << "5. Shipping Cost" << endl;
+            pil_stu = bacaInt("Pilihan: ");
+        }while (pil_stu < 1 || pil_stu > 5);
+        
+        switch (pil_stu) {
+            case 1:
+                target->data.senderName = bacaTeks("Sender Name baru: ");
+                break;
+            case 2:
+                target->data.recipientName = bacaTeks("Recipient Name baru: ");
+                break;
+            case 3:
+                target->data.destination = bacaTeks("Destination baru: ");
+                break;
+            case 4:
+                target->data.weight = bacaBeratPositif("Weight baru (kg): ");
+                break;
+            case 5:
+                target->data.shippingCost = bacaBiayaPositif("Shipping Cost baru (Rp): ");
+                break;
+        }
+        cout << "Data paket berhasil diubah!\n";
+    }
 }
 
 //FR4: Menghapus paket yang statusnya masih PENDING
