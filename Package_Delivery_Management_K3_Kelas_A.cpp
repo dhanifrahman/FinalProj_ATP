@@ -146,7 +146,6 @@ string bacaTeks(const string &pesan){
 }
 
 //LINKED LIST
-//hai
 //Mencari paket berdasarkan ID pada linked list
 Node *cariPaket(Node *head, int id){
     Node *bantu = head;
