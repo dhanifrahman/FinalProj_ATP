@@ -648,8 +648,8 @@ void undoPenyelesaian(Node *head, Queue &antrean, Stack &riwayat){
 }
 
 //FR11: BUBBLE SORT BERAT
-// FR11: Mengurutkan seluruh data paket berdasarkan berat secara ascending
-// Data Package ditukar antar-node; ID queue dan stack tidak ikut berubah
+//FR11: Mengurutkan seluruh data paket berdasarkan berat secara ascending
+//Data Package ditukar antar-node; ID queue dan stack tidak ikut berubah
 void bubbleSortBerat(Node *head) {
     if (head == nullptr || head->next == nullptr) {
         cout << "\nData paket belum cukup untuk diurutkan.\n";
@@ -680,8 +680,8 @@ void bubbleSortBerat(Node *head) {
 }
 
 //FR12: SELECTION SORT BIAYA
-// FR12: Mengurutkan seluruh data paket berdasarkan biaya secara ascending.
-// Data Package ditukar antar-node; ID queue dan stack tidak ikut berubah.
+//FR12: Mengurutkan seluruh data paket berdasarkan biaya secara ascending
+//Data Package ditukar antar-node; ID queue dan stack tidak ikut berubah
 void selectionSortBiaya(Node *head) {
     if (head == nullptr || head->next == nullptr) {
         cout << "\nData paket belum cukup untuk diurutkan.\n";
@@ -715,8 +715,8 @@ void selectionSortBiaya(Node *head) {
 }
 
 //FR13: REKURSI TOTAL BERAT
-// FR13: Menjumlahkan berat paket berstatus COMPLETED secara rekursif.
-// Basis rekursi: linked list kosong menghasilkan 0.
+//FR13: Menjumlahkan berat paket berstatus COMPLETED secara rekursif
+//Basis rekursi: linked list kosong menghasilkan 0
 double totalBeratPaketTerkirim(Node *head) {
     if (head == nullptr) {
         return 0.0;
@@ -743,7 +743,7 @@ long long totalBiayaPaketTerkirim(Node *head){
         return 0;
     }
 
-    if (head->data.status == "COMPLETED") {
+    if (head->data.status == "COMPLETED"){
         return head->data.shippingCost + totalBiayaPaketTerkirim(head->next);
     }
 
